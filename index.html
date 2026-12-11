@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="拾字 · 一款安静、好用的文段摘录工具。摘录、批注、标签管理、分享卡片、配色与字号，所有数据只保存在本地。">
+<meta name="theme-color" content="#f6f1e7">
+<title>拾字 · 文段摘录</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b04a2f'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23fff8ec' font-family='serif'%3E%E6%8B%BE%3C/text%3E%3C/svg%3E">
+<script>
+  (function () {
+    try {
+      var theme = localStorage.getItem('shizi.theme.v1');
+      if (theme !== 'dark' && theme !== 'light') {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.dataset.theme = theme;
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#171512' : '#f6f1e7');
+      var size = parseInt(localStorage.getItem('shizi.fontsize.v1'), 10);
+      if (size >= 14 && size <= 22) {
+        document.documentElement.style.setProperty('--reading-size', size + 'px');
+      }
+    } catch (error) {
+      /* localStorage may be unavailable */
+    }
+  })();
+</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M4 3h16"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9Z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="m4 4 5 5"/></symbol>
+  <symbol id="i-quote" viewBox="0 0 24 24"><path d="M10 11H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v8a4 4 0 0 1-4 4"/><path d="M20 11h-4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v8a4 4 0 0 1-4 4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m20 6-11 11-5-5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 17v4M17 19h4"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.4a2.6 2.6 0 0 0 0-5.2H13a2 2 0 0 1 0-4h4.4A3.6 3.6 0 0 0 21 8.2 5.6 5.6 0 0 0 15.4 3Z"/><circle cx="7.6" cy="10.6" r="1"/><circle cx="10.2" cy="7.1" r="1"/><circle cx="15" cy="7.6" r="1"/><circle cx="17.5" cy="11" r="1"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.6 13.4 12 22l-9-9V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.2"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+</svg>
+
+<div class="app" id="app">
+  <div class="drawer-scrim" id="drawerScrim" hidden></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="侧边栏">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">拾</div>
+      <div class="brand-text">
+        <strong>拾字</strong>
+        <span>文段摘录</span>
+      </div>
+      <button class="icon-btn sidebar-close" id="sidebarClose" type="button" aria-label="关闭菜单">
+        <svg class="icon"><use href="#i-x"/></svg>
+      </button>
+    </div>
+
+    <nav class="nav" id="nav" aria-label="主导航">
+      <button class="nav-item is-active" data-view="capture" type="button">
+        <svg class="icon"><use href="#i-pen"/></svg><span>工作台</span>
+      </button>
+      <button class="nav-item" data-view="library" type="button">
+        <svg class="icon"><use href="#i-book"/></svg><span>摘录库</span>
+        <span class="nav-count" id="libCount">0</span>
+      </button>
+      <button class="nav-item" data-view="stats" type="button">
+        <svg class="icon"><use href="#i-chart"/></svg><span>统计</span>
+      </button>
+    </nav>
+
+    <div class="side-section">
+      <div class="side-title">
+        <span>常用标签</span>
+        <div class="side-title-actions">
+          <button class="text-btn" id="allTagsBtn" type="button">全部</button>
+          <button class="tag-manage-btn" id="tagManageBtn" type="button" aria-label="管理标签" title="管理标签">
+            <svg class="icon" aria-hidden="true"><use href="#i-tag"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="tag-list" id="tagList"></div>
+    </div>
+
+    <div class="side-foot">
+      <button class="side-action" id="themeToggle" type="button">
+        <svg class="icon theme-icon-moon"><use href="#i-moon"/></svg>
+        <svg class="icon theme-icon-sun"><use href="#i-sun"/></svg>
+        <span id="themeLabel">夜读模式</span>
+      </button>
+      <button class="side-action" id="appearanceBtn" type="button" aria-haspopup="dialog">
+        <svg class="icon"><use href="#i-palette"/></svg><span>配色与字号</span>
+      </button>
+      <div class="export-wrap">
+        <button class="side-action" id="exportBtn" type="button" aria-haspopup="true" aria-expanded="false">
+          <svg class="icon"><use href="#i-download"/></svg><span>导出摘录</span>
+          <svg class="icon chevron"><use href="#i-chevron"/></svg>
+        </button>
+        <div class="popover" id="exportMenu" hidden>
+          <button type="button" data-export="md"><strong>Markdown</strong><span>.md · 适合归档与分享</span></button>
+          <button type="button" data-export="json"><strong>JSON 备份</strong><span>.json · 可再次导入</span></button>
+          <button type="button" data-export="txt"><strong>纯文本</strong><span>.txt · 通用格式</span></button>
+        </div>
+      </div>
+      <button class="side-action" id="importBtn" type="button">
+        <svg class="icon"><use href="#i-upload"/></svg><span>导入备份</span>
+      </button>
+      <p class="storage"><span class="dot"></span>本地保存 · 数据只留在你的浏览器</p>
+      <p class="shortcuts"><kbd>N</kbd> 新建 <i></i> <kbd>/</kbd> 搜索</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="打开菜单">
+        <svg class="icon"><use href="#i-menu"/></svg>
+      </button>
+      <div class="page-head">
+        <h1 id="pageTitle">工作台</h1>
+        <p id="pageSub">把打动你的句子，留下来。</p>
+      </div>
+      <div class="top-actions">
+        <label class="search" for="searchInput">
+          <svg class="icon"><use href="#i-search"/></svg>
+          <input id="searchInput" type="search" placeholder="搜索摘录、出处、标签…" autocomplete="off" spellcheck="false" aria-label="搜索摘录、出处或标签">
+          <button class="search-clear" id="searchClear" type="button" aria-label="清除搜索" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+          </button>
+          <kbd>/</kbd>
+        </label>
+        <button class="btn btn-primary" id="newBtn" type="button">
+          <svg class="icon"><use href="#i-plus"/></svg><span>新建摘录</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- 工作台 -->
+      <section class="view" id="view-capture">
+        <div class="capture-grid">
+          <article class="card reader-card">
+            <header class="card-head">
+              <div>
+                <h2>阅读区</h2>
+                <p>粘贴文章，选中打动你的段落</p>
+              </div>
+              <div class="head-tools">
+                <button class="btn btn-ghost btn-sm" id="readerImportBtn" type="button">导入文本</button>
+                <button class="btn btn-ghost btn-sm" id="sampleBtn" type="button">载入示例</button>
+                <button class="btn btn-ghost btn-sm" id="clearReaderBtn" type="button">清空</button>
+              </div>
+            </header>
+            <div class="reader-meta">
+              <input id="readerTitle" class="bare-input" placeholder="篇名（可选）" maxlength="80" aria-label="文章篇名">
+              <div class="reader-meta-tools">
+                <span id="readerStats" class="reader-stats">0 字 · 约 0 分钟</span>
+                <div class="font-stepper" role="group" aria-label="阅读字号">
+                  <button class="font-step" id="fontDown" type="button" aria-label="减小阅读字号">A−</button>
+                  <span class="font-size-val" id="fontSizeVal">16</span>
+                  <button class="font-step" id="fontUp" type="button" aria-label="增大阅读字号">A+</button>
+                </div>
+              </div>
+            </div>
+            <div class="reader is-empty" id="reader" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="阅读区，粘贴文章后可选中文字摘录" data-placeholder="在这里粘贴或输入文章……&#10;&#10;然后用鼠标选中一段文字，浮出的工具条可以一键摘录。"></div>
+            <footer class="reader-foot">
+              <span class="hint"><svg class="icon"><use href="#i-sparkle"/></svg>选中文字即可摘录 · 内容不会上传</span>
+              <button class="text-btn" id="copyReaderBtn" type="button">复制全文</button>
+            </footer>
+          </article>
+
+          <aside class="capture-side">
+            <div class="tip-bar" id="welcomeTip">
+              <span>小提示：在左侧选中文字，摘录会自动填入。</span>
+              <button id="dismissTip" type="button" aria-label="知道了"><svg class="icon"><use href="#i-x"/></svg></button>
+            </div>
+
+            <form class="card quick-form" id="quickForm" novalidate>
+              <header class="card-head">
+                <div><h2>新摘录</h2><p>留住此刻的触动</p></div>
+                <span class="draft-state" id="draftState"></span>
+              </header>
+              <div class="field">
+                <div class="label-row"><label for="qText">摘录正文</label><span class="counter" id="qCounter">0</span></div>
+                <textarea id="qText" rows="6" maxlength="8000" placeholder="粘贴或输入想留下的文段……"></textarea>
+              </div>
+              <div class="field-row">
+                <div class="field"><label for="qSource">出处 / 篇名</label><input id="qSource" maxlength="160" placeholder="如：我与地坛"></div>
+                <div class="field"><label for="qAuthor">作者</label><input id="qAuthor" maxlength="80" placeholder="如：史铁生"></div>
+              </div>
+              <div class="field">
+                <div class="label-row"><label for="qTags">标签</label><span class="hint-mini">用逗号分隔</span></div>
+                <input id="qTags" list="tagSuggestions" maxlength="200" placeholder="如：生命, 散文">
+                <datalist id="tagSuggestions"></datalist>
+              </div>
+              <div class="field">
+                <label for="qNote">批注 / 感想 <span class="optional">可选</span></label>
+                <textarea id="qNote" rows="2" maxlength="2000" placeholder="为什么想留下它？"></textarea>
+              </div>
+              <div class="form-foot">
+                <label class="check"><input type="checkbox" id="qFav"><span>加入收藏</span></label>
+                <div class="form-btns">
+                  <button class="btn btn-ghost" id="qReset" type="button">清空</button>
+                  <button class="btn btn-primary" type="submit">保存摘录 <kbd>Ctrl ↵</kbd></button>
+                </div>
+              </div>
+            </form>
+          </aside>
+        </div>
+
+        <div class="recent">
+          <div class="section-head">
+            <h3>最近摘录</h3>
+            <button class="text-btn" data-goto="library" type="button">查看全部 <svg class="icon"><use href="#i-arrow"/></svg></button>
+          </div>
+          <div class="recent-list" id="recentList"></div>
+        </div>
+      </section>
+
+      <!-- 摘录库 -->
+      <section class="view" id="view-library" hidden>
+        <div class="library-toolbar">
+          <div class="filter-chips" id="filterChips">
+            <button class="chip is-active" data-filter="all" type="button">全部</button>
+            <button class="chip" data-filter="fav" type="button"><svg class="icon"><use href="#i-star"/></svg>收藏</button>
+            <button class="chip" data-filter="note" type="button">有批注</button>
+          </div>
+          <div class="toolbar-right">
+            <span id="resultCount" class="muted"></span>
+            <button class="btn btn-ghost btn-sm" id="randomBtn" type="button">
+              <svg class="icon"><use href="#i-shuffle"/></svg>随机重温
+            </button>
+            <select id="sortSelect" class="select" aria-label="排序方式">
+              <option value="newest">最新在前</option>
+              <option value="oldest">最早在前</option>
+              <option value="source">按出处</option>
+            </select>
+          </div>
+        </div>
+        <div id="activeTagBar" class="active-tag-bar" hidden></div>
+        <div id="libraryGrid" class="library-grid"></div>
+        <div id="libraryEmpty" class="empty" hidden>
+          <div class="empty-art" aria-hidden="true">
+            <svg viewBox="0 0 120 120"><rect x="26" y="18" width="68" height="86" rx="8"/><path d="M40 40h40M40 54h40M40 68h26"/><path d="M46 96c-9 0-16-7-16-16V26"/><circle cx="84" cy="84" r="16"/><path d="m96 96 10 10"/></svg>
+          </div>
+          <h2 id="emptyTitle">还没有摘录</h2>
+          <p id="emptyText">去工作台粘贴一篇文章，选中第一句打动你的话。</p>
+          <button class="btn btn-primary" id="emptyCta" type="button">开始摘录</button>
+        </div>
+      </section>
+
+      <!-- 统计 -->
+      <section class="view" id="view-stats" hidden>
+        <div class="stat-grid" id="statGrid"></div>
+        <div class="stats-grid">
+          <div class="card stats-card">
+            <div class="card-head"><div><h2>常摘标签</h2><p>你反复回到的主题</p></div></div>
+            <div id="tagChart" class="bar-chart"></div>
+          </div>
+          <div class="card stats-card">
+            <div class="card-head"><div><h2>摘录足迹</h2><p>最近十二周</p></div><span class="legend">少 <i></i><i></i><i></i><i></i> 多</span></div>
+            <div id="heatmap" class="heatmap-wrap"></div>
+          </div>
+          <div class="card stats-card">
+            <div class="card-head"><div><h2>出处分布</h2><p>读得最多的书</p></div></div>
+            <div id="sourceChart" class="bar-chart"></div>
+          </div>
+          <div class="card daily-card">
+            <div class="daily-head">
+              <span class="eyebrow"><svg class="icon"><use href="#i-quote"/></svg>重温一句</span>
+              <button class="icon-btn" id="shuffleQuote" type="button" aria-label="换一句"><svg class="icon"><use href="#i-shuffle"/></svg></button>
+            </div>
+            <blockquote id="dailyQuote">还没有可重温的句子。</blockquote>
+            <div class="daily-foot">
+              <span id="dailyMeta">去留下第一段摘录吧</span>
+              <button class="text-btn" id="dailyOpen" type="button" hidden>查看 <svg class="icon"><use href="#i-arrow"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- 选中文字后的浮动工具条 -->
+<div class="selection-toolbar" id="selectionToolbar" hidden>
+  <button id="selExcerpt" type="button"><svg class="icon"><use href="#i-pen"/></svg>摘录</button>
+  <i></i>
+  <button id="selCopy" type="button"><svg class="icon"><use href="#i-copy"/></svg>复制</button>
+</div>
+
+<!-- 新建 / 编辑弹窗 -->
+<div class="modal-layer" id="modalLayer" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <header class="modal-head">
+      <div><h2 id="modalTitle">新建摘录</h2><p id="modalSub">把此刻的触动，好好收起来。</p></div>
+      <button class="icon-btn" id="modalClose" type="button" aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button>
+    </header>
+    <form id="modalForm" novalidate>
+      <input type="hidden" id="mId">
+      <div class="field">
+        <div class="label-row"><label for="mText">摘录正文</label><span class="counter" id="mCounter">0</span></div>
+        <textarea id="mText" rows="7" maxlength="8000" placeholder="那段想留下的文字……"></textarea>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="mSource">出处 / 篇名</label><input id="mSource" maxlength="160" placeholder="书名、文章名或演讲"></div>
+        <div class="field"><label for="mAuthor">作者</label><input id="mAuthor" maxlength="80" placeholder="作者"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="mPage">页码 / 位置 <span class="optional">可选</span></label><input id="mPage" maxlength="80" placeholder="如：第 42 页"></div>
+        <div class="field"><label for="mTags">标签</label><input id="mTags" list="tagSuggestions" maxlength="200" placeholder="生命, 散文"></div>
+      </div>
+      <div class="field">
+        <label for="mNote">批注 / 感想 <span class="optional">可选</span></label>
+        <textarea id="mNote" rows="3" maxlength="2000" placeholder="它为什么打动你？"></textarea>
+      </div>
+      <footer class="form-foot">
+        <label class="check"><input type="checkbox" id="mFav"><span>加入收藏</span></label>
+        <div class="form-btns">
+          <button class="btn btn-ghost" id="modalCancel" type="button">取消</button>
+          <button class="btn btn-primary" type="submit">保存 <kbd>Ctrl ↵</kbd></button>
+        </div>
+      </footer>
+    </form>
+  </div>
+</div>
+
+<!-- 随机重温 -->
+<div class="modal-layer spotlight-layer" id="spotlightLayer" hidden>
+  <div class="spotlight" role="dialog" aria-modal="true" aria-label="重温摘录">
+    <button class="icon-btn spot-close" id="spotClose" type="button" aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button>
+    <span class="spot-eyebrow"><svg class="icon"><use href="#i-sparkle"/></svg>拾字 · 重温</span>
+    <blockquote id="spotText"></blockquote>
+    <p class="spot-meta" id="spotMeta"></p>
+    <p class="spot-note" id="spotNote" hidden></p>
+    <div class="spot-tags" id="spotTags"></div>
+    <div class="spot-actions">
+      <button class="btn btn-ghost" id="spotCopy" type="button"><svg class="icon"><use href="#i-copy"/></svg>复制</button>
+      <button class="btn btn-ghost" id="spotSaveImage" type="button"><svg class="icon"><use href="#i-image"/></svg>存为图片</button>
+      <button class="btn btn-primary" id="spotEdit" type="button"><svg class="icon"><use href="#i-pen"/></svg>编辑</button>
+    </div>
+  </div>
+</div>
+
+<!-- 标签管理 -->
+<div class="modal-layer" id="tagLayer" hidden>
+  <div class="modal tag-modal" role="dialog" aria-modal="true" aria-labelledby="tagManagerTitle">
+    <header class="modal-head">
+      <div><h2 id="tagManagerTitle">标签管理</h2><p>重命名、合并或删除标签。</p></div>
+      <button class="icon-btn" id="tagClose" type="button" aria-label="关闭">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </header>
+    <div class="tag-manage-list" id="tagManageList"></div>
+    <p class="tag-manage-hint">重命名为已有标签时，会自动合并；删除标签不会删除摘录。</p>
+  </div>
+</div>
+
+<!-- 配色与字号 -->
+<div class="modal-layer" id="appearanceLayer" hidden>
+  <div class="modal appearance-modal" role="dialog" aria-modal="true" aria-labelledby="appearanceTitle">
+    <header class="modal-head">
+      <div><h2 id="appearanceTitle">外观</h2><p>挑一套纸色，调一个舒服的字号。</p></div>
+      <button class="icon-btn" id="appearanceClose" type="button" aria-label="关闭">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </header>
+
+    <div class="appearance-body">
+      <section class="appearance-section">
+        <div class="appearance-label">
+          <span>预设配色</span>
+          <span class="appearance-note" id="paletteModeNote">当前：浅色模式</span>
+        </div>
+        <div class="palette-grid" id="paletteGrid"></div>
+      </section>
+
+      <section class="appearance-section" id="customPaletteSection">
+        <div class="appearance-label">
+          <span>自定义颜色</span>
+          <span class="appearance-note">应用到当前模式</span>
+        </div>
+        <div class="color-grid">
+          <label class="color-field" for="customAccent">
+            <input type="color" id="customAccent" value="#b04a2f" aria-label="强调色">
+            <span class="color-meta"><strong>强调色</strong><code id="customAccentHex">#B04A2F</code></span>
+          </label>
+          <label class="color-field" for="customPaper">
+            <input type="color" id="customPaper" value="#f6f1e7" aria-label="纸张底色">
+            <span class="color-meta"><strong>纸张底色</strong><code id="customPaperHex">#F6F1E7</code></span>
+          </label>
+          <label class="color-field" for="customInk">
+            <input type="color" id="customInk" value="#29241d" aria-label="文字颜色">
+            <span class="color-meta"><strong>文字颜色</strong><code id="customInkHex">#29241D</code></span>
+          </label>
+        </div>
+
+        <div class="palette-preview" id="palettePreview" aria-hidden="true">
+          <div class="preview-head"><span class="preview-dot"></span><span>拾字 · 预览</span></div>
+          <p class="preview-quote">阅读，是一场安静的相遇。</p>
+          <div class="preview-tags"><span>#散文</span><span>#时间</span></div>
+          <span class="preview-btn">保存摘录</span>
+        </div>
+
+        <div class="appearance-actions">
+          <button class="text-btn" id="paletteReset" type="button">恢复默认配色</button>
+          <button class="btn btn-primary btn-sm" id="paletteApply" type="button">应用自定义配色</button>
+        </div>
+      </section>
+
+      <section class="appearance-section">
+        <div class="appearance-label">
+          <span>阅读字号</span>
+          <span class="appearance-note" id="fontSizeNote">16 px</span>
+        </div>
+        <div class="font-control">
+          <button class="font-step" id="fontMinus" type="button" aria-label="减小字号">A−</button>
+          <input type="range" id="fontRange" min="14" max="22" step="1" value="16" aria-label="阅读字号">
+          <button class="font-step" id="fontPlus" type="button" aria-label="增大字号">A+</button>
+        </div>
+        <div class="font-preview" id="fontPreview">阅读，是一场安静的相遇。</div>
+        <p class="font-hint">同时影响阅读区、摘录卡片与重温弹窗 · 14–22 px</p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+<input type="file" id="readerFile" accept=".txt,.md,text/plain,text/markdown" hidden>
+
+<script src="app.js"></script>
+</body>
+</html>
